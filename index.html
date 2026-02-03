@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>একটি চিঠি</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600&family=Tiro+Bangla&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  background: radial-gradient(circle at top, #f7f3ec, #e9e2d6);
+  font-family: 'Noto Serif Bengali', serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* Envelope scene */
+.scene { perspective: 1000px; }
+
+/* Envelope */
+.envelope {
+  width: 300px;
+  height: 200px;
+  position: relative;
+  cursor: pointer;
+}
+
+.back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: #d8cfc2;
+  border-radius: 6px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+}
+
+.flap {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: #c8bfae;
+  clip-path: polygon(0 0, 50% 55%, 100% 0);
+  transform-origin: top;
+  transition: transform 0.8s ease;
+}
+
+.paper {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 280px;
+  height: 180px;
+  background: #fff;
+  border-radius: 4px;
+  transition: transform 1s ease;
+}
+
+.envelope-text {
+  position: absolute;
+  bottom: 15px;
+  width: 100%;
+  text-align: center;
+  font-family: 'Tiro Bangla', serif;
+  font-size: 18px;
+  color: #4a3f33;
+  z-index: 2;
+}
+
+.envelope.open .flap { transform: rotateX(180deg); }
+.envelope.open .paper { transform: translateY(-160px); }
+
+/* Letter */
+.letter-wrapper {
+  display: none;
+  max-width: 820px;
+  margin: 20px;
+  background: #fffdf9;
+  padding: 45px 40px;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0,0,0,0.05),
+    0 20px 45px rgba(0,0,0,0.18);
+  line-height: 2;
+  animation: fadeIn 0.9s ease;
+}
+
+/* subtle paper grain */
+.letter-wrapper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(0,0,0,0.03) 1px, transparent 1px);
+  background-size: 4px 4px;
+  opacity: 0.15;
+  pointer-events: none;
+  border-radius: 14px;
+}
+
+.title {
+  font-family: 'Tiro Bangla', serif;
+  font-size: 30px;
+  text-align: left;
+  margin-bottom: 35px;
+  margin-left: 10px;
+  letter-spacing: 1px;
+}
+
+
+/* Letter text */
+.letter {
+  position: relative;
+  white-space: pre-line;
+  font-size: 18px;
+}
+
+/* Drop cap */
+.letter::first-letter {
+  float: left;
+  font-family: 'Tiro Bangla', serif;
+  font-size: 64px;
+  line-height: 1;
+  padding-right: 10px;
+  padding-top: 8px;
+  color: #5a4633;
+}
+
+.signature {
+  margin-top: 45px;
+  text-align: right;
+  font-style: italic;
+  font-size: 17px;
+}
+
+/* Divider */
+.divider {
+  margin: 40px auto 20px;
+  width: 80px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, #999, transparent);
+}
+
+@keyframes fadeIn {
+  from {opacity:0; transform:translateY(25px);}
+  to {opacity:1; transform:translateY(0);}
+}
+
+@media (max-width:600px) {
+  .letter-wrapper { padding: 30px 22px; }
+  .letter { font-size: 16px; }
+}
+/* Memory section */
+.memory-section {
+  margin-top: 50px;
+  text-align: center;
+}
+
+.memory-title {
+  font-family: 'Tiro Bangla', serif;
+  font-size: 24px;
+  margin-bottom: 20px;
+  letter-spacing: 1px;
+}
+
+.memory-frame {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  height: 260px;
+  margin: 0 auto;
+  padding: 12px;
+  border-radius: 18px;
+
+  background: #f2f2f2;  /* 👈 soft grey paper */
+  box-shadow:
+    0 12px 30px rgba(0,0,0,0.18),
+    inset 0 0 0 1px rgba(0,0,0,0.08);
+}
+
+
+.memory-frame img {
+  position: absolute;
+  inset: 12px;
+  width: calc(100% - 24px);
+  height: calc(100% - 24px);
+  object-fit: contain;
+  border-radius: 10px;
+  opacity: 0;
+  transition: opacity 1.5s ease;
+
+  filter: grayscale(100%) contrast(1.05); /* 👈 B&W */
+}
+
+
+
+
+.memory-frame img.active {
+  opacity: 1;
+}
+
+@media (max-width:600px) {
+  .memory-frame {
+    height: 220px;
+  }
+}
+.final-message {
+  position: absolute;
+  inset: 12px;
+  background: #f2f2f2;        /* same card tone */
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0,0,0,0.08),
+    inset 0 0 30px rgba(0,0,0,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 1.5s ease;
+}
+
+.final-message.show {
+  opacity: 1;
+}
+
+.final-text {
+  font-family: 'Tiro Bangla', serif;
+  font-size: 22px;
+  line-height: 1.6;
+  text-align: center;
+  color: #2a2a2a;             /* ink-like black */
+  padding: 20px;
+  letter-spacing: 0.4px;
+}
+
+@keyframes slowFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.final-layout {
+  display: none;
+  max-width: 900px;
+  margin: 60px auto 40px;
+  padding: 0 20px;
+  animation: fadeIn 1.2s ease;
+}
+
+/* Final text */
+.final-message-top {
+  font-family: 'Tiro Bangla', serif;
+  font-size: 26px;
+  text-align: center;
+  line-height: 1.7;
+  color: #2a2a2a;
+  margin-bottom: 40px;
+  letter-spacing: 0.4px;
+}
+
+/* Grid */
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+}
+
+.memory-grid img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 12px;
+  filter: grayscale(100%) contrast(1.05);
+  box-shadow:
+    0 6px 18px rgba(0,0,0,0.18);
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+  .memory-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .final-message-top {
+    font-size: 22px;
+  }
+}
+
+</style>
+</head>
+<body>
+
+<!-- 🎵 Background Music -->
+<audio id="bgMusic" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<div class="scene">
+  <div class="envelope" onclick="openEnvelope(this)">
+    <div class="paper"></div>
+    <div class="back"></div>
+    <div class="flap"></div>
+    <div class="envelope-text">চিঠির পাতায় আমার অনুভব—খুলে নিও</div>
+  </div>
+</div>
+
+<div class="letter-wrapper" id="letter">
+  <div class="title">প্রণয়িনী,</div>
+
+  <div class="letter">
+জানি—নীরবতারও একটি ভাষা থাকে,
+আর আমার নীরবতাই আজ তোমার সবচেয়ে বড় অভিযোগ।
+তোমার পাশে থেকেও তোমাকে সময় দিতে না পারা—
+এ ব্যর্থতা আমারই, অস্বীকার করার কোনো অধিকার নেই।
+
+জীবনের দায়ভার কাঁধে নিয়ে
+আমি প্রতিদিন ছুটে চলেছি অফিসের কাজ আর অতিরিক্ত আয়ের পেছনে,
+ভেবেছিলাম—এই দৌড় একদিন আমাদের ভবিষ্যৎকে একটু আরাম দেবে।
+কিন্তু বুঝতে দেরি হলো,
+ভবিষ্যতের আশায় বর্তমানের তোমাকে অবহেলা করে ফেলেছি।
+
+বিশ্বাস করো,
+সময় না দেওয়াটা কখনো ভালোবাসার অভাব ছিল না,
+বরং ছিল দায়িত্বের ভুল হিসাব।
+তোমার অপেক্ষার প্রতিটি মুহূর্ত
+আমার অজান্তেই আমার ঋণ বাড়িয়ে দিয়েছে।
+
+আজ আমি কোনো অজুহাত দিচ্ছি না,
+শুধু স্বীকার করছি—
+তুমি ছিলে, আছো, থাকবে—
+আর আমি সেটা দেখাতে পারিনি সময়ের অভাবে, অনুভবের অভাবে নয়।
+
+যদি একবার সুযোগ দাও,
+আমি সময়ের ক্যালেন্ডার নতুন করে সাজাবো,
+যেখানে কাজ থাকবে, দায়িত্ব থাকবে—
+কিন্তু তোমাকে আর কখনো ফাঁকে রাখবো না।
+
+কারণ তুমি কোনো অবসর নয়,
+তুমি আমার প্রয়োজন,আমার অভ্যেস।।
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="signature">— তোমারই অগ্রাধিকার</div>
+  <div class="memory-section">
+  <div class="memory-title">আমাদের কিছু স্মৃতি</div>
+
+  <div class="memory-frame">
+    <img src="memories/1.jpeg" class="active">
+    <img src="memories/2.jpeg">
+    <img src="memories/3.jpeg">
+    <img src="memories/4.jpeg">
+    <img src="memories/5.jpeg">
+    <img src="memories/6.jpeg">
+    <img src="memories/7.jpeg">
+    <img src="memories/8.jpeg">
+    <img src="memories/9.jpeg">
+    <img src="memories/10.jpeg">
+
+  <div class="final-message">
+  <div class="final-text">
+    সব স্মৃতি আজও একই আছে…<br>
+    শুধু মাঝখানে আমি ভুল করেছিলাম।
+  </div>
+</div>
+
+
+</div>
+
+</div>
+<div class="final-layout" id="finalLayout">
+  <div class="final-message-top">
+    সব স্মৃতি আজও একই আছে…<br>
+    শুধু মাঝখানে আমি ভুল করেছিলাম।
+  </div>
+
+  <div class="memory-grid">
+    <img src="memories/1.jpeg">
+    <img src="memories/2.jpeg">
+    <img src="memories/3.jpeg">
+    <img src="memories/4.jpeg">
+    <img src="memories/5.jpeg">
+    <img src="memories/6.jpeg">
+    <img src="memories/7.jpeg">
+    <img src="memories/8.jpeg">
+    <img src="memories/9.jpeg">
+    <img src="memories/10.jpeg">
+  </div>
+</div>
+
+
+<script>
+function openEnvelope(el) {
+  el.classList.add('open');
+
+  const music = document.getElementById("bgMusic");
+  music.volume = 0.3;
+  music.play();
+
+  setTimeout(() => {
+    document.querySelector('.scene').style.display = 'none';
+    document.getElementById('letter').style.display = 'block';
+  }, 1200);
+}
+let currentMemory = 0;
+const memories = document.querySelectorAll('.memory-frame img');
+const finalLayout = document.getElementById('finalLayout');
+
+const interval = setInterval(() => {
+  memories[currentMemory].classList.remove('active');
+  currentMemory++;
+
+  if (currentMemory >= memories.length) {
+    clearInterval(interval);
+
+    // slideshow hide
+    document.querySelector('.memory-frame').style.display = 'none';
+
+    // show final layout
+    finalLayout.style.display = 'block';
+    return;
+  }
+
+  memories[currentMemory].classList.add('active');
+}, 3000);
+</script>
+
+</body>
+</html>
